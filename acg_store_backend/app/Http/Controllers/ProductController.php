@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Category;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -63,7 +64,12 @@ class ProductController extends Controller
         $validated['slug'] = Str::slug($validated['name']) . '-' . Str::random(5);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $cloudinary = new Cloudinary(config('services.cloudinary.url'));
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('image')->getRealPath(),
+                ['folder' => 'acg_store/products']
+            );
+            $validated['image'] = $upload['secure_url'];
         }
 
         $product = Product::create($validated);
@@ -129,10 +135,16 @@ class ProductController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            if ($product->image && Storage::disk('public')->exists($product->image)) {
+            if ($product->image && !str_starts_with($product->image, 'http') && Storage::disk('public')->exists($product->image)) {
                 Storage::disk('public')->delete($product->image);
             }
-            $validated['image'] = $request->file('image')->store('products', 'public');
+
+            $cloudinary = new Cloudinary(config('services.cloudinary.url'));
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('image')->getRealPath(),
+                ['folder' => 'acg_store/products']
+            );
+            $validated['image'] = $upload['secure_url'];
         }
 
         $product->update($validated);
@@ -152,7 +164,7 @@ class ProductController extends Controller
             return response()->json(['message' => 'Product not found'], 404);
         }
 
-        if ($product->image && Storage::disk('public')->exists($product->image)) {
+        if ($product->image && !str_starts_with($product->image, 'http') && Storage::disk('public')->exists($product->image)) {
             Storage::disk('public')->delete($product->image);
         }
 

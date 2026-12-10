@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -72,7 +73,12 @@ class UserController extends Controller
         $validated['password'] = Hash::make($validated['password']);
 
         if ($request->hasFile('profile_image')) {
-            $validated['profile_image'] = $request->file('profile_image')->store('profiles', 'public');
+            $cloudinary = new Cloudinary(config('services.cloudinary.url'));
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('profile_image')->getRealPath(),
+                ['folder' => 'acg_store/profiles']
+            );
+            $validated['profile_image'] = $upload['secure_url'];
         } else {
             unset($validated['profile_image']);
         }
@@ -138,10 +144,21 @@ class UserController extends Controller
                 'profile_image' => 'image|mimes:jpeg,png,jpg,webp|max:10240'
             ]);
 
-            if ($user->profile_image && $user->profile_image !== 'default.png' && Storage::disk('public')->exists($user->profile_image)) {
+            if (
+                $user->profile_image &&
+                $user->profile_image !== 'default.png' &&
+                !str_starts_with($user->profile_image, 'http') &&
+                Storage::disk('public')->exists($user->profile_image)
+            ) {
                 Storage::disk('public')->delete($user->profile_image);
             }
-            $validated['profile_image'] = $request->file('profile_image')->store('profiles', 'public');
+
+            $cloudinary = new Cloudinary(config('services.cloudinary.url'));
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('profile_image')->getRealPath(),
+                ['folder' => 'acg_store/profiles']
+            );
+            $validated['profile_image'] = $upload['secure_url'];
         } else {
             unset($validated['profile_image']);
         }
@@ -170,7 +187,12 @@ class UserController extends Controller
             return response()->json(['message' => 'Cannot delete your own active account'], 400);
         }
 
-        if ($user->profile_image && $user->profile_image !== 'default.png' && Storage::disk('public')->exists($user->profile_image)) {
+        if (
+            $user->profile_image &&
+            $user->profile_image !== 'default.png' &&
+            !str_starts_with($user->profile_image, 'http') &&
+            Storage::disk('public')->exists($user->profile_image)
+        ) {
             Storage::disk('public')->delete($user->profile_image);
         }
 

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import { getImageUrl } from '../utils/imageUrl';
 import '../styles/MemberBenefits.css';
 
-const imageUrl = image => !image ? '' : image.startsWith('http') ? image : `http://127.0.0.1:8000/storage/${image}`;
+const imageUrl = (image) => (image ? getImageUrl(image, '') : '');
 
 export default function RewardsStore() {
   const [items, setItems] = useState([]);

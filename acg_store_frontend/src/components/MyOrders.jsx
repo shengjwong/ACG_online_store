@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import { getImageUrl } from '../utils/imageUrl';
 import '../styles/Shop.css';
 import { formatDate } from '../utils/dateFormat';
 
@@ -13,7 +14,7 @@ const statusOptions = [...orderSteps, 'cancelled'];
 const date = (value) => formatDate(value, 'Not set');
 // The old "completed" status is no longer shown: those orders appear as Delivered.
 const shownStatus = (status) => (status === 'completed' ? 'delivered' : status);
-const imageUrl = (image) => (!image ? '' : image.startsWith('http') ? image : `http://127.0.0.1:8000/storage/${image}`);
+const imageUrl = (image) => (image ? getImageUrl(image, '') : '');
 
 function MyOrders() {
   const [orders, setOrders] = useState([]);

@@ -25,6 +25,10 @@ return [
     'brevo' => [
         'key' => env('BREVO_API_KEY'),
     ],
+    
+    'cloudinary' => [
+     'url' => env('CLOUDINARY_URL'),
+    ],
 
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),

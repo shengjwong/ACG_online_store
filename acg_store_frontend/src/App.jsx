@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
 import api from './api/axios';
+import { getImageUrl } from './utils/imageUrl';
 import Login from './components/Login';
 import Signup from './components/Signup';
 import ForgotPassword from './components/ForgotPassword';
@@ -166,9 +167,7 @@ function ProductList() {
             style={{ transform: `translateX(-${slideIndex * 100}%)` }}
           >
             {availableSlideProducts.map((item) => {
-              const imageUrl = item.image
-                ? `http://127.0.0.1:8000/storage/${item.image}`
-                : 'https://via.placeholder.com/400x300?text=No+Image';
+              const imageUrl = getImageUrl(item.image, 'https://via.placeholder.com/400x300?text=No+Image');
 
               return (
                 <div key={item.id} className="hero-slide">
@@ -310,10 +309,7 @@ function ProductList() {
       ) : (
         <div className="product-grid">
           {filteredProducts.map((item) => {
-            const imageUrl = item.image
-              ? `http://127.0.0.1:8000/storage/${item.image}`
-              : 'https://via.placeholder.com/300x200?text=No+Image';
-
+            const imageUrl = getImageUrl(item.image, 'https://via.placeholder.com/300x200?text=No+Image');
             const isInactive = item.status === 'inactive';
 
             return (
@@ -394,11 +390,7 @@ function ProductList() {
 
             <div className="product-modal-image-wrap">
               <img
-                src={
-                  selectedProduct.image
-                    ? `http://127.0.0.1:8000/storage/${selectedProduct.image}`
-                    : 'https://via.placeholder.com/600x450?text=No+Image'
-                }
+                src={getImageUrl(selectedProduct.image, 'https://via.placeholder.com/600x450?text=No+Image')}
                 alt={selectedProduct.name}
                 className="product-modal-image"
                 onError={(e) => { e.target.src = 'https://via.placeholder.com/600x450?text=No+Image'; }}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import { getImageUrl } from '../utils/imageUrl';
 import '../styles/Shop.css';
 
 function Cart() {
@@ -81,7 +82,7 @@ function Cart() {
           <div className="shop-card">
             {cart.items.map((item) => {
               const p = item.product;
-              const img = p.image ? `http://127.0.0.1:8000/storage/${p.image}` : 'https://via.placeholder.com/72?text=No+Image';
+              const img = getImageUrl(p.image, 'https://via.placeholder.com/72?text=No+Image');
               return (
                 <div className="cart-row" key={item.id}>
                   <img className="cart-img" src={img} alt={p.name} onError={(e) => { e.target.src = 'https://via.placeholder.com/72?text=No+Image'; }} />

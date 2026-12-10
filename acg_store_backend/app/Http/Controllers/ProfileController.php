@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -34,12 +35,22 @@ class ProfileController extends Controller
         $user->phone_number = $request->phone_number;
 
         if ($request->hasFile('profile_image')) {
-            // Delete old custom profile image if it exists
-            if ($user->profile_image && $user->profile_image !== 'default.png') {
+            // Delete old local file if an older non-Cloudinary path was stored
+            if (
+                $user->profile_image &&
+                $user->profile_image !== 'default.png' &&
+                !str_starts_with($user->profile_image, 'http')
+            ) {
                 Storage::disk('public')->delete($user->profile_image);
             }
-            $path = $request->file('profile_image')->store('profiles', 'public');
-            $user->profile_image = $path;
+
+            $cloudinary = new Cloudinary(config('services.cloudinary.url'));
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('profile_image')->getRealPath(),
+                ['folder' => 'acg_store/profiles']
+            );
+
+            $user->profile_image = $upload['secure_url'];
         }
 
         $user->save();
@@ -69,7 +80,7 @@ class ProfileController extends Controller
             'updated_at' => Carbon::now(),
         ]);
 
-        // Send OTP using your configured Gmail SMTP
+        // Send OTP using your configured Brevo mail transport
         Mail::raw(
             "Hello {$user->name},\n\nYour ACG Store password change verification OTP is: {$otp}\n\nThis code expires in 10 minutes. If you did not request this, please ignore this email.",
             function ($message) use ($user) {

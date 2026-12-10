@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/axios';
 import { COUNTRY_CODES } from '../utils/countryCodes';
+import { getImageUrl } from '../utils/imageUrl';
 import '../styles/AdminDashboard.css';
 
 const ALLOWED_EMAIL_REGEX =
@@ -420,9 +421,7 @@ function AdminDashboard() {
                 </tr>
               ) : (
                 filteredProducts.map((item) => {
-                  const imageUrl = item.image
-                    ? `http://127.0.0.1:8000/storage/${item.image}`
-                    : 'https://via.placeholder.com/50?text=No+Img';
+                  const imageUrl = getImageUrl(item.image, 'https://via.placeholder.com/50?text=No+Img');
 
                   return (
                     <tr key={item.id}>
@@ -622,9 +621,7 @@ function AdminDashboard() {
                 </tr>
               ) : (
                 filteredUsers.map((u) => {
-                  const avatarUrl = u.profile_image && u.profile_image !== 'default.png'
-                    ? `http://127.0.0.1:8000/storage/${u.profile_image}`
-                    : 'https://via.placeholder.com/40?text=U';
+                  const avatarUrl = getImageUrl(u.profile_image, 'https://via.placeholder.com/40?text=U');
 
                   return (
                     <tr key={u.id}>

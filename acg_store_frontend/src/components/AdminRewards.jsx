@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import api from '../api/axios';
+import { getImageUrl } from '../utils/imageUrl';
 import '../styles/RewardsManagement.css';
 
 const emptyForm = { name: '', description: '', points_required: 100, stock: 1 };
-const imageUrl = (image) => !image ? '' : image.startsWith('http') ? image : `http://127.0.0.1:8000/storage/${image}`;
+const imageUrl = (image) => (image ? getImageUrl(image, '') : '');
 
 export default function AdminRewards() {
   const [rows, setRows] = useState([]);

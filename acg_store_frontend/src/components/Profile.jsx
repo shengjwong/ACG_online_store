@@ -84,6 +84,7 @@ function Profile({ onUserUpdate }) {
       localStorage.setItem('user', JSON.stringify(updatedUser));
       if (onUserUpdate) onUserUpdate(updatedUser);
       setProfileImageFile(null);
+      setPreviewUrl(null);
       setProfileMsg(res.data.message || 'Profile updated!');
     } catch (err) {
       setProfileErr(err.response?.data?.message || 'Failed to update profile.');
@@ -143,11 +144,18 @@ function Profile({ onUserUpdate }) {
     }
   };
 
-  const currentAvatar = previewUrl
-    ? previewUrl
-    : user.profile_image && user.profile_image !== 'default.png'
-      ? `http://127.0.0.1:8000/storage/${user.profile_image}`
-      : 'https://via.placeholder.com/110?text=User';
+  const getAvatarUrl = (img) => {
+    if (!img || img === 'default.png') {
+      return 'https://via.placeholder.com/110?text=User';
+    }
+    if (img.startsWith('http://') || img.startsWith('https://')) {
+      return img;
+    }
+    const backendBase = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/api\/?$/, '');
+    return `${backendBase}/storage/${img}`;
+  };
+
+  const currentAvatar = previewUrl || getAvatarUrl(user.profile_image);
 
   return (
     <div className="profile-container">

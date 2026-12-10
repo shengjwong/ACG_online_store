@@ -6,9 +6,11 @@ use App\Models\RewardProduct;
 use App\Models\Redemption;
 use App\Models\PointsTransaction;
 use App\Models\User;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -27,20 +29,40 @@ class RewardsController extends Controller
         $this->admin($request);
         $data=$request->validate(['name'=>'required|string|max:255','description'=>'nullable|string','image'=>'nullable|string|max:2048','photo'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:4096','points_required'=>'required|integer|min:1','stock'=>'required|integer|min:0','is_active'=>'sometimes|boolean']);
         unset($data['photo']);
-        if ($request->hasFile('photo')) $data['image']=$request->file('photo')->store('rewards','public');
+        if ($request->hasFile('photo')) {
+            $cloudinary = new Cloudinary(config('services.cloudinary.url'));
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('photo')->getRealPath(),
+                ['folder' => 'acg_store/rewards']
+            );
+            $data['image'] = $upload['secure_url'];
+        }
         return response()->json(['status'=>'success','data'=>RewardProduct::create($data)],201);
     }
     public function update(Request $request, RewardProduct $rewardProduct) {
         $this->admin($request);
         $data=$request->validate(['name'=>'sometimes|required|string|max:255','description'=>'nullable|string','image'=>'nullable|string|max:2048','photo'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:4096','points_required'=>'sometimes|required|integer|min:1','stock'=>'sometimes|required|integer|min:0','is_active'=>'sometimes|boolean']);
         unset($data['photo']);
-        if ($request->hasFile('photo')) $data['image']=$request->file('photo')->store('rewards','public');
+        if ($request->hasFile('photo')) {
+            if ($rewardProduct->image && !str_starts_with($rewardProduct->image, 'http') && Storage::disk('public')->exists($rewardProduct->image)) {
+                Storage::disk('public')->delete($rewardProduct->image);
+            }
+            $cloudinary = new Cloudinary(config('services.cloudinary.url'));
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('photo')->getRealPath(),
+                ['folder' => 'acg_store/rewards']
+            );
+            $data['image'] = $upload['secure_url'];
+        }
         $rewardProduct->update($data);
         return response()->json(['status'=>'success','data'=>$rewardProduct->fresh()]);
     }
     public function destroy(Request $request, RewardProduct $rewardProduct) {
         $this->admin($request);
         abort_if($rewardProduct->redemptions()->exists(),409,'This reward has redemption history and cannot be deleted. Deactivate it instead.');
+        if ($rewardProduct->image && !str_starts_with($rewardProduct->image, 'http') && Storage::disk('public')->exists($rewardProduct->image)) {
+            Storage::disk('public')->delete($rewardProduct->image);
+        }
         $rewardProduct->delete();
         return response()->json(['status'=>'success','message'=>'Reward deleted.']);
     }

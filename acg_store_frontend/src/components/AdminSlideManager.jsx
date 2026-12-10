@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axios';
+import { getImageUrl } from '../utils/imageUrl';
 import '../styles/Shop.css';
 
 function AdminSlideManager() {
@@ -118,9 +119,7 @@ function AdminSlideManager() {
         {visibleProducts.map((item) => {
           const isUnavailable = item.status === 'inactive' || Number(item.stock) < 1;
           const isSelected = !isUnavailable && selectedIds.includes(item.id);
-          const imageUrl = item.image
-            ? `http://127.0.0.1:8000/storage/${item.image}`
-            : 'https://via.placeholder.com/300x200?text=No+Image';
+          const imageUrl = getImageUrl(item.image, 'https://via.placeholder.com/300x200?text=No+Image');
 
           return (
             <div
