@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/axios';
 import { COUNTRY_CODES } from '../utils/countryCodes';
+import { getImageUrl } from '../utils/imageUrl';
 import '../styles/Profile.css';
 
 function Profile({ onUserUpdate }) {
@@ -148,11 +149,7 @@ function Profile({ onUserUpdate }) {
     if (!img || img === 'default.png') {
       return 'https://via.placeholder.com/110?text=User';
     }
-    if (img.startsWith('http://') || img.startsWith('https://')) {
-      return img;
-    }
-    const backendBase = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/api\/?$/, '');
-    return `${backendBase}/storage/${img}`;
+    return getImageUrl(img, 'https://via.placeholder.com/110?text=User');
   };
 
   const currentAvatar = previewUrl || getAvatarUrl(user.profile_image);
